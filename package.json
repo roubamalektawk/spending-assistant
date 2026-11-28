@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx src/index.ts",
-    "experiment": "tsx src/experiment-csv.ts"
+    "experiment": "tsx src/experiment-csv.ts",
+    "categorize": "tsx src/run-categorize.ts"
   },
   "repository": {
     "type": "git",
@@ -21,7 +22,8 @@
   "homepage": "https://github.com/roubamalektawk/spending-assistant#readme",
   "dependencies": {
     "dotenv": "^18.0.10",
-    "openai": "^7.65.0"
+    "openai": "^7.65.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
