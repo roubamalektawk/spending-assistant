@@ -1,5 +1,6 @@
 import { chat, type Message } from './llm';
 import { CATEGORIES, parseResult, type CategorizeResult } from './categorize-schema';
+import { z } from 'zod';
 
 const SYSTEM_PROMPT = `You categorise card transaction merchant names.
 Allowed categories: ${CATEGORIES.join(', ')}.
@@ -13,7 +14,29 @@ export async function categorize(merchants: string[]): Promise<CategorizeResult>
     { role: 'user', content: merchants.join('\n') },
   ];
 
-  const reply = await chat(messages);
-  console.log('Raw AI reply:\n', reply.text); // so you can see what it really sent
-  return parseResult(reply.text, merchants.length);
+  const first = await chat(messages);
+  try {
+    return parseResult(first.text, merchants.length);
+  } catch (err) {
+    console.warn('Invalid reply, retrying once. Problem:', describe(err));
+    messages.push({ role: 'assistant', content: first.text });
+    messages.push({
+      role: 'user',
+      content: `Your reply was invalid: ${describe(err)}. Reply again with ONLY valid JSON in the required format.`,
+    });
+  }
+
+  const second = await chat(messages);
+  try {
+    return parseResult(second.text, merchants.length);
+  } catch (err) {
+    throw new Error(`AI returned invalid JSON twice: ${describe(err)}`);
+  }
+}
+
+function describe(err: unknown): string {
+  if (err instanceof z.ZodError) {
+    return err.issues.map((i) => `${i.path.map(String).join('.')}: ${i.message}`).join('; ');
+  }
+  return err instanceof Error ? err.message : String(err);
 }
