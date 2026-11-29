@@ -7,7 +7,7 @@ It's a learning project: each step adds one core concept of building with AI.
 
 - [x] Step 1: Project setup (TypeScript, `.env` config, sample data)
 - [x] Step 2: First LLM call, system prompt, token usage, provider switch (Gemini / Ollama), error handling
-- [ ] Step 3: Structured output (JSON validated with zod)
+- [x] Step 3: Structured output (JSON validated with zod, retry on invalid reply, Vitest tests)
 - [ ] Step 4: Tool calling
 - [ ] Step 5: Agent loop
 - [ ] Step 6: Evals
@@ -17,6 +17,8 @@ It's a learning project: each step adds one core concept of building with AI.
 - Node.js + TypeScript (`tsx`)
 - `openai` SDK pointed at OpenAI-compatible endpoints, so the provider is one setting in `.env`
 - Gemini API (free tier) by default, Ollama locally as a fallback
+- `zod` to validate the AI's JSON replies
+- Vitest for tests (no AI calls in tests)
 - All data in `data/transactions.csv` is fake (60 transactions, Jan–Apr 2026)
 
 ## Run it
@@ -26,6 +28,8 @@ npm install
 cp .env.example .env   # then add your own GEMINI_API_KEY and GEMINI_MODEL
 npm run dev            # first LLM call
 npm run experiment     # CSV-in-the-prompt experiment
+npm run categorize     # AI categorises 10 raw merchant names into validated JSON
+npm test               # run the tests
 ```
 
 ## What I learned
@@ -49,6 +53,26 @@ At the default temperature, the AI also gave a different number on each of 3 run
 ### Prompts guide the model, they don't guarantee anything
 
 A system prompt ("only answer banking questions") made the model refuse off-topic questions without any `if` statement in my code. But prompts are instructions, not rules the code enforces, so behaviour still needs to be tested (Step 6).
+
+### AI output is untrusted input: validate it like an external API
+
+`npm run categorize` asks the AI to sort raw merchant names (e.g. `SPINNEYS ACHRAFIEH 0234`) into 7 fixed categories and reply in JSON. The reply goes through `parseResult()` before the code uses it:
+
+1. Strip the ```` ```json ```` fences that models often add
+2. Parse the JSON (reject if it isn't JSON)
+3. Validate the shape and every category with a zod schema
+4. Check a business rule zod can't know: one result per merchant
+
+If the reply is invalid, the code sends the exact error back to the AI and retries **once**. If the second reply is also invalid, it fails with a clear message instead of using bad data.
+
+The validation lives in its own file with no AI calls, so it's covered by fast, free, reliable Vitest tests (valid JSON, fenced JSON, unknown category, non-JSON text, missing merchant).
+
+### Retries only fix fixable mistakes
+
+I tested the retry by removing `Health` from the allowed categories while the prompt still listed it. The AI correctly said "Health" for a pharmacy, was rejected, and said "Health" again on retry, so the code stopped cleanly after two attempts.
+
+- A retry helps when the AI makes a fixable mistake (a typo, extra text, a missing item).
+- It can't help when the prompt and the validation disagree. That's why the prompt is built from the same `CATEGORIES` list the schema uses: one source of truth.
 
 ### Tokens
 
