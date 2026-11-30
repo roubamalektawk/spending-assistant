@@ -48,22 +48,22 @@ async function callModel(messages: Message[]) {
   };
 }
 
-export async function chat(messages: Message[]) {
+async function withRetry<T>(call: () => Promise<T>): Promise<T> {
   try {
-    return await callModel(messages);
+    return await call();
   } catch (err) {
     if (!(err instanceof OpenAI.RateLimitError)) throw toFriendlyError(err);
   }
-
-  // Only reached on a 429 (rate limit): wait, then try once more
   console.warn(`Rate limited by ${providerName}. Waiting 10 seconds, then retrying once...`);
   await new Promise((resolve) => setTimeout(resolve, 10_000));
-
   try {
-    return await callModel(messages);
+    return await call();
   } catch (err) {
     throw toFriendlyError(err);
   }
+}
+export async function chat(messages: Message[]) {
+  return withRetry(() => callModel(messages));
 }
 
 function toFriendlyError(err: unknown): Error {
@@ -83,4 +83,19 @@ function toFriendlyError(err: unknown): Error {
     return new Error(`${providerName} error ${err.status}: ${err.message}`);
   }
   return err instanceof Error ? err : new Error(String(err));
+}
+
+export type AgentMessage = OpenAI.Chat.ChatCompletionMessageParam;
+export type Tool = OpenAI.Chat.ChatCompletionTool;
+
+export async function chatWithTools(messages: AgentMessage[], tools: Tool[]) {
+  return withRetry(async () => {
+    const response = await client.chat.completions.create({
+      model: config.model!,
+      messages,
+      tools,
+      temperature: 0,
+    });
+    return response.choices[0]!.message; // has .content OR .tool_calls
+  });
 }
