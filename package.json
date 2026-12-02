@@ -7,7 +7,8 @@
     "test": "vitest run",
     "dev": "tsx src/index.ts",
     "experiment": "tsx src/experiment-csv.ts",
-    "categorize": "tsx src/run-categorize.ts"
+    "categorize": "tsx src/run-categorize.ts",
+    "ask":" tsx src/ask.ts"
   },
   "repository": {
     "type": "git",

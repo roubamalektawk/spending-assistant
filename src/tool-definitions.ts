@@ -4,67 +4,72 @@ import { sumSpending, topMerchants, listTransactions, type Transaction } from '.
 
 export const toolDefinitions: Tool[] = [
     {
-        type:'function',
-        name :'sumSpending',
-        description: 'Calculate the total spending for a given category and/or month.',
-        parameters: {
-            type: 'object',     
-            properties: {
-                category: {
-                    type: 'string',
-                    enum: CATEGORIES,
-                    description: `The category to filter by. One of: ${CATEGORIES.join(', ')}`,
+        type: 'function',
+        function: {
+            name: 'sumSpending',
+            description: 'Calculate the total spending for a given category and/or month.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    category: {
+                        type: 'string',
+                        enum: CATEGORIES,
+                        description: `The category to filter by. One of: ${CATEGORIES.join(', ')}`,
+                    },
+                    month: {
+                        type: 'string',
+                        description: 'The month to filter by, in YYYY-MM format.',
+                    }
                 },
-                month: {
-                    type: 'string',
-                    description: 'The month to filter by, in YYYY-MM format.', 
-                }
+                required: [],
             },
-            required: [],
         },
     },
     {
         type: 'function',
-        name: 'topMerchants',
-        description: 'List the top merchants sorted by total spending.limit the number of merchants returned.',
-        parameters: {
-            type: 'object',
-            properties: {
-              
-                limit: {
-                    type: 'number',
-                    description: 'The maximum number of merchants to return.',
-                }
+        function: {
+            name: 'topMerchants',
+            description: 'List the top merchants sorted by total spending.limit the number of merchants returned.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    limit: {
+                        type: 'number',
+                        description: 'The maximum number of merchants to return.',
+                    }
+                },
+                required: [],
             },
-            required: [],
         },
     },
     {
         type: 'function',
-        name: 'listTransactions',
-        description: 'List transactions filtered by category, month, and/or merchant.',
-        parameters: {
-            type: 'object',
-            properties: {
-                category: {
-                    type: 'string',
-                    enum: CATEGORIES,
-                    description: `The category to filter by. One of: ${CATEGORIES.join(', ')}`,
+        function: {
+            name: 'listTransactions',
+            description: 'List transactions filtered by category, month, and/or merchant.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    category: {
+                        type: 'string',
+                        enum: CATEGORIES,
+                        description: `The category to filter by. One of: ${CATEGORIES.join(', ')}`,
+                    },
+                    month: {
+                        type: 'string',
+                        description: 'The month to filter by, in YYYY-MM format.',
+                    },
+                    merchant: {
+                        type: 'string',
+                        description: 'The merchant to filter by.',
+                    },
+                    limit: {
+                        type: 'number',
+                        description: 'The maximum number of transactions to return.',
+                    }
                 },
-                month: {
-                    type: 'string',
-                    description: 'The month to filter by, in YYYY-MM format.',
-                },
-                merchant: {
-                    type: 'string',
-                    description: 'The merchant to filter by.',
-                },
-                limit: {
-                    type: 'number',
-                    description: 'The maximum number of transactions to return.',
-                }
+                required: [],
             },
-            required: [],
         },
     }
 ];
