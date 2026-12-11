@@ -9,9 +9,9 @@ const txs: Transaction[] = [
 ];
 
 describe('sumSpending', () => {
-  it('sums by category', () => {
-    expect(sumSpending(txs, { category: 'Restaurants' })).toEqual({ total: 19.75, count: 2, currency: 'USD' });
-  });
+  it('sums by merchant', () => {
+  expect(sumSpending(txs, { merchant: 'barbar' })).toEqual({ total: 19.75, count: 2, currency: 'USD' });
+});
   it('sums by category and month', () => {
     expect(sumSpending(txs, { category: 'Groceries', month: '2026-03' }).total).toBe(80);
   });

@@ -52,7 +52,8 @@ async function withRetry<T>(call: () => Promise<T>): Promise<T> {
   try {
     return await call();
   } catch (err) {
-    if (!(err instanceof OpenAI.RateLimitError)) throw toFriendlyError(err);
+    const temporary = err instanceof OpenAI.RateLimitError || err instanceof OpenAI.InternalServerError; // 429 or 5xx
+    if (!temporary) throw toFriendlyError(err);
   }
   console.warn(`Rate limited by ${providerName}. Waiting 10 seconds, then retrying once...`);
   await new Promise((resolve) => setTimeout(resolve, 10_000));

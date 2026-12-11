@@ -7,8 +7,7 @@ export const toolDefinitions: Tool[] = [
         type: 'function',
         function: {
             name: 'sumSpending',
-            description: 'Calculate the total spending for a given category and/or month.',
-            parameters: {
+description: 'Calculate the total spending, optionally filtered by category, month and/or merchant.',            parameters: {
                 type: 'object',
                 properties: {
                     category: {
@@ -19,7 +18,11 @@ export const toolDefinitions: Tool[] = [
                     month: {
                         type: 'string',
                         description: 'The month to filter by, in YYYY-MM format.',
-                    }
+                    },
+                    merchant: {
+                    type: 'string',
+                    description: 'Part of the merchant name, e.g. "Uber"',
+                    },
                 },
                 required: [],
             },
@@ -77,7 +80,7 @@ export const toolDefinitions: Tool[] = [
 export function runTool(toolName: string, args: Record<string, unknown>,trx: Transaction[]){
     switch(toolName){
         case 'sumSpending':
-            return sumSpending(trx, args as { category?: string; month?: string });
+            return sumSpending(trx, args as { category?: string; month?: string ;merchant?: string });
         case 'topMerchants':
             return topMerchants(trx, args as { limit?: number });
         case 'listTransactions':

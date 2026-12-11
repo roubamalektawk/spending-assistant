@@ -21,12 +21,13 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function sumSpending(
   txs: Transaction[],
-  args: { category?: string; month?: string },
+  args: { category?: string; month?: string ; merchant?: string },
 ) {
   const matches = txs.filter(
     (t) =>
       (!args.category || t.category.toLowerCase() === args.category.toLowerCase()) &&
-      (!args.month || t.date.startsWith(args.month)),
+      (!args.month || t.date.startsWith(args.month)) &&
+      (!args.merchant || t.merchant.toLowerCase().includes(args.merchant.toLowerCase())),
   );
   return {
     total: round2(matches.reduce((sum, t) => sum + t.amount, 0)),

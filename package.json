@@ -9,7 +9,8 @@
     "experiment": "tsx src/experiment-csv.ts",
     "categorize": "tsx src/run-categorize.ts",
     "ask":" tsx src/ask.ts",
-    "chat": "tsx src/cli.ts"
+    "chat": "tsx src/cli.ts",
+    "eval": "tsx evals/run-evals.ts"
   },
   "repository": {
     "type": "git",

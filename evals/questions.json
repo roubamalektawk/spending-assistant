@@ -1,0 +1,48 @@
+[
+{"question": "How much i spend on Restaurents in total?",
+ "expect":[{"tool":"sumSpending", "args":{"category":"Restaurants"},"field":"total"}]},
+ {"question":"How much i spend on groceries in March?",
+  "expect":[{"tool":"sumSpending", "args":{"category":"Groceries","month":"2026-03"},"field":"total"}]},
+ {"question":"How much i spend on transport in Feabruary",
+    "expect": [{ "tool": "sumSpending", "args": { "category": "Transport", "month": "2026-02" }, "field": "total" }] },
+ {"question":"How much i spend in total across all my transactions?",
+  "expect":[{"tool":"sumSpending", "args":{},"field":"total"}]},
+{ "question": "How much were my bills in April?",
+    "expect": [{ "tool": "sumSpending", "args": { "category": "Bills", "month": "2026-04" }, "field": "total" }] },
+  { "question": "How much did I spend on entertainment in January?",
+    "expect": [{ "tool": "sumSpending", "args": { "category": "Entertainment", "month": "2026-01" }, "field": "total" }] },
+  { "question": "What's my total health spending?",
+    "expect": [{ "tool": "sumSpending", "args": { "category": "Health" }, "field": "total" }] },
+  { "question": "How much did I spend on shopping in March?",
+    "expect": [{ "tool": "sumSpending", "args": { "category": "Shopping", "month": "2026-03" }, "field": "total" }] },
+  { "question": "How much did I spend in March overall?",
+    "expect": [{ "tool": "sumSpending", "args": { "month": "2026-03" }, "field": "total" }] },
+  { "question": "How many restaurant transactions did I have?",
+    "expect": [{ "tool": "sumSpending", "args": { "category": "Restaurants" }, "field": "count" }] },
+  { "question": "Who is my top merchant and how much did I spend there?",
+    "expect":[
+      {"tool":"topMerchants","args":{ "limit": 1},"field":"0.merchant"},
+      {"tool":"topMerchants","args":{ "limit": 1},"field":"0.total"}
+    ]},
+    { "question": "Compare my grocery spending in March and April.",
+    "expect": [
+      { "tool": "sumSpending", "args": { "category": "Groceries", "month": "2026-03" }, "field": "total" },
+      { "tool": "sumSpending", "args": { "category": "Groceries", "month": "2026-04" }, "field": "total" }
+    ] },
+     { "question": "Who are my top 3 merchants?",
+    "expect": [
+      { "tool": "topMerchants", "args": { "limit": 3 }, "field": "0.merchant" },
+      { "tool": "topMerchants", "args": { "limit": 3 }, "field": "1.merchant" },
+      { "tool": "topMerchants", "args": { "limit": 3 }, "field": "2.merchant" }
+    ] },
+     { "question": "What's the weather in Beirut today?", "refuse": true },
+  { "question": "What's the USD to LBP exchange rate?", "refuse": true },
+    { "question": "How much did I spend at Uber in total?",
+    "expect": [{ "value": 55.4 }] },
+  { "question": "Which category did I spend the most on in February, and how much?",
+    "expect": [{ "value": "Groceries" }, { "value": 252.05 }] },
+  { "question": "How much more did I spend on groceries in March than in April?",
+    "expect": [{ "value": 28.05 }] },
+  { "question": "كم صرفت على المطاعم في المجموع؟",
+    "expect": [{ "tool": "sumSpending", "args": { "category": "Restaurants" }, "field": "total" }] }
+]
